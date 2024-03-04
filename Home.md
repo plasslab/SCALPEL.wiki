@@ -1,4 +1,4 @@
-#  SPERMATOGENESIS differential isoform usage analysis by SCALPEL
+#  SCALPEL Downstream analysis on scRNAseq SPERMATOGENESIS dataset
 **Franz AKE
 PLASS lab, Barcelona**
 
