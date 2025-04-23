@@ -2,55 +2,75 @@
 
 ## A. Input files
 
-For the need of the analysis in this vignette, the scRNA-seq data used is a DropSeq dataset from the study from [Franz Ake et al](https://www.biorxiv.org/content/10.1101/2024.06.21.600022v1) on Human neuronal cells. The demo data contains Dropseq-tools processing results files for each sample iPSCs and NPCs (BAM file, index BAM file, DGE counts file).
+For the need of the analysis in this vignette, the scRNA-seq data used is a DropSeq dataset from the study from [Franz Ake et al](https://www.biorxiv.org/content/10.1101/2024.06.21.600022v1) on Human neuronal cells.
 
-For this analysis on 10X scRNA-seq, the related sample files can be downloaded here:
- - [FASTQ_FILES]()
+The full dataset is publicly available on GEO at accession [GSE268222](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE268222).
+
+The demo data contains Dropseq-tools processing results files for each sample iPSCs and NPCs (BAM file, index BAM file, DGE counts file).
+the related sample files can be downloaded here:
+ - [FASTQ_FILES](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_Dropseq_data_NEURODIFF/FASTQ_files.tar.gz)
  - [SAMPLES]()
 
+## B. Genome reference files
 
-## B. Configuration
+The following reference files are required to run SCALPEL. You can download them from the main [SCALPEL GitHub](https://github.com/plasslab/SCALPEL) page or with the links below:
+ - [GENCODE.v41.annotation.gtf](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.annotation.gtf.gz)
+ - [GENCODE.v41.transcript.fa](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.transcripts.fa.gz)
+ - [Human Internal priming site reference](https://data.cyverse.org/dav-anon/iplant/home/franzx5/Scalpel_docs/databases/GRCh38_2020_A_polyA.track.tar.gz)
 
-1. Let's define the _**samplesheet.csv**_ file containing the path of the input samples files (Required):
+## C. Configuration
 
-```sh
+1. Let's define the _**samplesheet.csv**_ file containing the path of the input samples files ([--samplesheet] - Required):
+
+```rmd
+| SAMPLEID | R1.FASTQ | R2.FASTQ | SAMPLE.BAM | SAMPLE.BAM.BAI | SAMPLE.COUNTS.TXT |
+| -------- | -------- | -------- | ---------- | -------------- | ----------------- |
+| ID_NAME  |   PATH   |   PATH   |     PATH   |      PATH      |        PATH       |
+```
+
+```csv
 iPSCs,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/iPSC3_lib_16058AAB_CTCTCTAC_read1_001.fastq.gz,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/iPSC3_lib_16058AAB_CTCTCTAC_read2_001.fastq.gz,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.bam,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.bam.bai,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.counts.txt
 NPCs,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/NPC3_lib_16057AAB_TAGGCATG_read1_001.fastq.gz,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/NPC3_lib_16057AAB_TAGGCATG_read2_001.fastq.gz,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.bam,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.bam.bai,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.counts.txt
 ```
 
-2. Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample (Optional):
+2. Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes] - Optional):
 
-```sh
+```rmd
+| SAMPLEID | SAMPLE.BARCODE.TXT |
+| -------- | ------------------ |
+|  ID_NAME |       PATH         |
+```
+
+```csv
 iPSCs,/data/fake_data/NEW/SCALPEL/DROPSQ/iPSCs.barcodes.txt
 NPCs,/data/fake_data/NEW/SCALPEL/DROPSQ/NPCs.barcodes.txt
 ```
 
 ## C. Execution
 
-1. Configurate Nextflow config file (_**SCALPEL/nextflow.config**_) according to desired parameters :
+(Optional)... Adjust Nextflow config file (_**SCALPEL/nextflow.config**_) according to desired parameters :
 
-```sh
+```groovy
 /* Define Nextflow configuration settings for SCALPEL pipeline execution */
 /* ===================================================================== */
 
-
-/* -> Processes
-================
-*/
+/* -> Processes */
 
 /* Enter here the desired Nextflow parameters for execution (see https://www.nextflow.io/docs/latest/index.html)*/
-
 /* global parameters for execution */
-
 executor {
     name = 'local'               /* Adjust as needed */
-    cpus = 60                    /* Adjust as needed */
+    cpus = 64                    /* Adjust as needed */
 }
-
 
 /* Parameters by process */
 process {
     time = '120 m'
+
+    withLabel: bulk_quantification {
+        memory = '32 GB'
+        cpus = 16
+    }
 
     withLabel: big_mem {
         cpus = 4
@@ -61,7 +81,8 @@ process {
     }
 }
 ```
-2. Run **SCALPEL**
+
+1. Run **SCALPEL**
 
 ```sh
 nextflow run -resume SCALPEL/main.nf \
@@ -72,3 +93,5 @@ nextflow run -resume SCALPEL/main.nf \
     --ipdb hg38.polyA.track \
     --barcodes whitelist_samplesheet_barcodes.csv \
 ```
+
+Upon completion, SCALPEL generates a results/ directory containing intermediate, configuration, and final output files.
