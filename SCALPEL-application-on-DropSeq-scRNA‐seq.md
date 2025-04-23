@@ -9,7 +9,7 @@ The full dataset is publicly available on GEO at accession [GSE268222](https://w
 The demo data contains Dropseq-tools processing results files for each sample iPSCs and NPCs (BAM file, index BAM file, DGE counts file).
 the related sample files can be downloaded here:
  - [FASTQ_FILES](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_Dropseq_data_NEURODIFF/FASTQ_files.tar.gz)
- - [SAMPLES]()
+ - [SAMPLES](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_Dropseq_data_NEURODIFF/SAMPLES.tar.gz)
 
 ## B. Genome reference files
 
