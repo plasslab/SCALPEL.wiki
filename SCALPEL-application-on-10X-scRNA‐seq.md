@@ -28,21 +28,23 @@ The following reference files are required to run SCALPEL. You can download them
 | ------------------- | -------- | -------- | --------------- |
 |      ID_NAME        |   PATH   |   PATH   |       PATH      |
 ```
-
+Ex:
 ```csv
+> cat samplesheet.csv
 SRR6129050,/data/fake_data/DATAS/GSE104556/FASTQs/SRR6129050_S1_L001_R1_001.fastq.gz,/data/fake_data/DATAS/GSE104556/FASTQs/SRR6129050_S1_L001_R2_001.fastq.gz,/data/fake_data/DATAS/GSE104556/SAMPLES/SRR6129050/
 SRR6129051,/data/fake_data/DATAS/GSE104556/FASTQs/SRR6129051_S1_L001_R1_001.fastq.gz,/data/fake_data/DATAS/GSE104556/FASTQs/SRR6129051_S1_L001_R2_001.fastq.gz,/data/fake_data/DATAS/GSE104556/SAMPLES/SRR6129051/
 ```
 
-2. Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes] - Optional):
+(Optional) Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes]):
 
 ```rmd
 | CELLRANGER_SAMPLEID | BARCODE |
 | ------------------- | ------- |
 |      ID_NAME        |   PATH  |
 ```
-
+Ex:
 ```csv
+> cat whitelist_samplesheet_barcodes.csv
 SRR6129050,/data/fake_data/NEW/SCALPEL/10X/SRR6129050_curatedBarcodes.txt
 SRR6129051,/data/fake_data/NEW/SCALPEL/10X/SRR6129051_curatedBarcodes.txt
 ```
@@ -50,7 +52,19 @@ SRR6129051,/data/fake_data/NEW/SCALPEL/10X/SRR6129051_curatedBarcodes.txt
 
 ## C. Execution
 
-(Optional)... Adjust Nextflow config file (_**SCALPEL/nextflow.config**_) according to desired parameters :
+1. Run **SCALPEL**
+
+```sh
+nextflow run -resume SCALPEL/main.nf \
+    --sequencing chromium \
+    --samplesheet samplesheet.csv \
+    --transcriptome gencode.vM21.transcripts.fa \
+    --gtf gencode.vM21.annotation.gtf \
+    --ipdb mm10.polyA.track \
+    --barcodes whitelist_samplesheet_barcodes.csv \
+```
+
+(Optional)... Running configuration can be managed by modifying the nextflow config file (_**SCALPEL/nextflow.config**_) within SCALPEL repository according to desired parameters :
 
 ```groovy
 /* Define Nextflow configuration settings for SCALPEL pipeline execution */
@@ -74,25 +88,47 @@ process {
         cpus = 16
     }
 
+    withLabel: salmon_indexing {
+        memory = '64 GB'
+        cpus = 16
+        time = '2h'
+    }
+
+    withLabel: samples_loading {
+        memory = '64 GB'
+        cpus = 16
+        time = '2h'
+    }
+
+    withLabel: probability_processing {
+        memory = '20 GB'
+        cpus = 16
+    }
+
+    withLabel: em_algorithm {
+        memory= '2 GB'
+        cpus = 2
+        maxForks = 50
+    }
+
     withLabel: big_mem {
         cpus = 4
+        memory = '8 GB'
     }
 
     withLabel: small_mem {
         cpus = 2
+        memory = '2 GB'
     }
 }
-```
-1. Run **SCALPEL**
 
-```sh
-nextflow run -resume SCALPEL/main.nf \
-    --sequencing chromium \
-    --samplesheet samplesheet.csv \
-    --transcriptome gencode.vM21.transcripts.fa \
-    --gtf gencode.vM21.annotation.gtf \
-    --ipdb mm10.polyA.track \
-    --barcodes whitelist_samplesheet_barcodes.csv \
+/* Apptainer support */
+// If using Apptainer container, insert to runOption SCALPEL local path ; Ex: runOptions = "--bind PATH_TO_SCALPEL_REPO:PATH_TO_SCALPEL_REPO"
+apptainer {
+    enabled = true
+    autoMounts = true
+    runOptions = "--bind /home/fake/CEPH/TESTS/src/SCALPEL:/home/fake/CEPH/TESTS/src/SCALPEL"
+}
 ```
 
 Upon completion, SCALPEL generates a results/ directory containing intermediate, configuration, and final output files.
