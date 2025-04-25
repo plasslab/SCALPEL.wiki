@@ -27,28 +27,42 @@ The following reference files are required to run SCALPEL. You can download them
 | -------- | -------- | -------- | ---------- | -------------- | ----------------- |
 | ID_NAME  |   PATH   |   PATH   |     PATH   |      PATH      |        PATH       |
 ```
-
+Ex:
 ```csv
+> cat samplesheet.csv
 iPSCs,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/iPSC3_lib_16058AAB_CTCTCTAC_read1_001.fastq.gz,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/iPSC3_lib_16058AAB_CTCTCTAC_read2_001.fastq.gz,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.bam,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.bam.bai,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.counts.txt
 NPCs,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/NPC3_lib_16057AAB_TAGGCATG_read1_001.fastq.gz,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/NPC3_lib_16057AAB_TAGGCATG_read2_001.fastq.gz,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.bam,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.bam.bai,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.counts.txt
 ```
 
-2. Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes] - Optional):
+(Optional) Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes]):
 
 ```rmd
 | SAMPLEID | SAMPLE.BARCODE.TXT |
 | -------- | ------------------ |
 |  ID_NAME |       PATH         |
 ```
-
+Ex:
 ```csv
+> cat whitelist_samplesheet_barcodes.csv
 iPSCs,/data/fake_data/NEW/SCALPEL/DROPSQ/iPSCs.barcodes.txt
 NPCs,/data/fake_data/NEW/SCALPEL/DROPSQ/NPCs.barcodes.txt
 ```
 
 ## C. Execution
 
-(Optional)... Adjust Nextflow config file (_**SCALPEL/nextflow.config**_) according to desired parameters :
+1. Run **SCALPEL**
+
+```sh
+nextflow run -resume SCALPEL/main.nf \
+    --sequencing dropseq \
+    --samplesheet samplesheet.csv \
+    --transcriptome gencode.v41.transcripts.fa \
+    --gtf gencode.v41.annotation.gtf \
+    --ipdb hg38.polyA.track \
+    --barcodes whitelist_samplesheet_barcodes.csv \
+```
+
+(Optional)... Running configuration can be managed by modifying the nextflow config file (_**SCALPEL/nextflow.config**_) within SCALPEL repository according to desired parameters :
 
 ```groovy
 /* Define Nextflow configuration settings for SCALPEL pipeline execution */
@@ -72,26 +86,47 @@ process {
         cpus = 16
     }
 
+    withLabel: salmon_indexing {
+        memory = '64 GB'
+        cpus = 16
+        time = '2h'
+    }
+
+    withLabel: samples_loading {
+        memory = '64 GB'
+        cpus = 16
+        time = '2h'
+    }
+
+    withLabel: probability_processing {
+        memory = '20 GB'
+        cpus = 16
+    }
+
+    withLabel: em_algorithm {
+        memory= '2 GB'
+        cpus = 2
+        maxForks = 50
+    }
+
     withLabel: big_mem {
         cpus = 4
+        memory = '8 GB'
     }
 
     withLabel: small_mem {
         cpus = 2
+        memory = '2 GB'
     }
 }
-```
 
-1. Run **SCALPEL**
-
-```sh
-nextflow run -resume SCALPEL/main.nf \
-    --sequencing dropseq \
-    --samplesheet samplesheet.csv \
-    --transcriptome gencode.v41.transcripts.fa \
-    --gtf gencode.v41.annotation.gtf \
-    --ipdb hg38.polyA.track \
-    --barcodes whitelist_samplesheet_barcodes.csv \
+/* Apptainer support */
+// If using Apptainer container, insert to runOption SCALPEL local path ; Ex: runOptions = "--bind PATH_TO_SCALPEL_REPO:PATH_TO_SCALPEL_REPO"
+apptainer {
+    enabled = true
+    autoMounts = true
+    runOptions = "--bind /home/fake/CEPH/TESTS/src/SCALPEL:/home/fake/CEPH/TESTS/src/SCALPEL"
+}
 ```
 
 Upon completion, SCALPEL generates a results/ directory containing intermediate, configuration, and final output files.
