@@ -9,15 +9,15 @@ The full dataset is publicly available on GEO at accession [GSE104556](https://w
 
 SCALPEL requires as input for the SAMPLES, the FASTQ files and the default CellRanger repository containing the indexed BAM file.
 For the purpose of this demonstration, we provide a subset of the original data:
- - [FASTQ_FILES](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_10X_data_GSE104556/FASTQ_files.tar.gz)
- - [CELLRANGER_REPOSITORY](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_10X_data_GSE104556/CellRanger_repository.zip)
+ - [FASTQ_FILES](https://zenodo.org/records/15664563/files/FASTQ_files.tar.gz?download=1)
+ - [CELLRANGER_REPOSITORY](https://zenodo.org/records/15664563/files/10XChromium_repo.tar.gz?download=1)
 
 ## B. Genome reference files
 
 The following reference files are required to run SCALPEL. You can download them from the main [SCALPEL GitHub](https://github.com/plasslab/SCALPEL) page or with the links below:
  - [GENCODE.vM21.annotation.gtf](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M21/gencode.vM21.annotation.gtf.gz)
  - [GENCODE.vM21.transcript.fa](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M21/gencode.vM21.transcripts.fa.gz)
- - [Mouse Internal priming site reference](https://data.cyverse.org/dav-anon/iplant/home/franzx5/Scalpel_docs/databases/mm10_polya.track.tar.gz)
+ - [Mouse Internal priming site reference](https://zenodo.org/records/15664563/files/mm10_polya.track.tar.gz?download=1)
 
 ## C. Configuration
 
