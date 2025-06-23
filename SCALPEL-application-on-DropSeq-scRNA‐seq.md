@@ -75,7 +75,6 @@ SCALPEL can be executed using Nextflow with Conda for environment management.
     --transcriptome gencode.v41.transcripts.fa \
     --gtf gencode.v41.annotation.gtf \
     --ipdb hg38_ipriming_sites.bed.tar.gz \
-    --barcodes whitelist_samplesheet_barcodes.csv \
     -with-conda SCALPEL/requirements.yml
 ```
 
@@ -90,7 +89,6 @@ SCALPEL can be executed using Nextflow with Conda for environment management.
     --transcriptome gencode.v41.transcripts.fa \
     --gtf gencode.v41.annotation.gtf \
     --ipdb hg38_ipriming_sites.bed.tar.gz \
-    --barcodes whitelist_samplesheet_barcodes.csv
 ```
 
 **Option3 (Download and use an Apptainer image encapsulating the installed packages with Nextflow)**
@@ -102,7 +100,6 @@ SCALPEL can be executed using Nextflow with Conda for environment management.
     --transcriptome gencode.v41.transcripts.fa \
     --gtf gencode.v41.annotation.gtf \
     --ipdb hg38_ipriming_sites.bed.tar.gz \
-    --barcodes whitelist_samplesheet_barcodes.csv \
     -with-apptainer SCALPEL.apptainer
 ```
 
