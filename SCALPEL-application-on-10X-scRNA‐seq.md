@@ -12,6 +12,11 @@ For the purpose of this demonstration, we provide a subset of the original data:
  - [FASTQ_FILES](https://zenodo.org/records/15664563/files/FASTQ_files.tar.gz?download=1)
  - [CELLRANGER_REPOSITORY](https://zenodo.org/records/15664563/files/10XChromium_repo.tar.gz?download=1)
 
+```rmd
+wget -O FASTQ_files.tar.gz https://zenodo.org/records/15664563/files/FASTQ_files.tar.gz?download=1
+wget -O 10XChromium_repo.tar.gz https://zenodo.org/records/15664563/files/10XChromium_repo.tar.gz?download=1
+```
+
 ## B. Genome reference files
 
 The following reference files are required to run SCALPEL. You can download them from the main [SCALPEL GitHub](https://github.com/plasslab/SCALPEL) page or with the links below:
@@ -19,15 +24,16 @@ The following reference files are required to run SCALPEL. You can download them
  - [GENCODE.vM21.transcript.fa](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M21/gencode.vM21.transcripts.fa.gz)
  - [Mouse Internal priming site reference](https://zenodo.org/records/15664563/files/mm10_polya.track.tar.gz?download=1)
 
+```rmd
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M21/gencode.vM21.annotation.gtf.gz
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M21/gencode.vM21.transcripts.fa.gz
+wget -O mm10_polya.track.tar.gz https://zenodo.org/records/15664563/files/mm10_polya.track.tar.gz?download=1
+```
+
 ## C. Configuration
 
 1. Let's define the _**samplesheet.csv**_ file containing the path of the input samples files ([--samplesheet] - Required):
 
-```rmd
-| CELLRANGER_SAMPLEID | R1.FASTQ | R2.FASTQ | CELLRANGER_REPO |
-| ------------------- | -------- | -------- | --------------- |
-|      ID_NAME        |   PATH   |   PATH   |       PATH      |
-```
 Ex:
 ```csv
 > cat samplesheet.csv
@@ -37,11 +43,6 @@ SRR6129051,/data/fake_data/DATAS/GSE104556/FASTQs/SRR6129051_S1_L001_R1_001.fast
 
 (Optional) Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes]):
 
-```rmd
-| CELLRANGER_SAMPLEID | BARCODE |
-| ------------------- | ------- |
-|      ID_NAME        |   PATH  |
-```
 Ex:
 ```csv
 > cat whitelist_samplesheet_barcodes.csv
