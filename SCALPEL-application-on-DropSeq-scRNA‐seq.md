@@ -8,40 +8,52 @@ The full dataset is publicly available on GEO at accession [GSE268222](https://w
 
 The demo data contains Dropseq-tools processing results files for each sample iPSCs and NPCs (BAM file, index BAM file, DGE counts file).
 the related sample files can be downloaded here:
- - [FASTQ_FILES](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_Dropseq_data_NEURODIFF/FASTQ_files.tar.gz)
- - [SAMPLES](https://data.cyverse.org/dav-anon/iplant/home/franzx5/demo_Dropseq_data_NEURODIFF/SAMPLES.tar.gz)
+ - [FASTQ_FILES](https://zenodo.org/records/15717592/files/FASTQ_files.tar.gz?download=1)
+ - [SAMPLES](https://zenodo.org/records/15717592/files/MINIMAL_SAMPLES.tar.gz?download=1)
+
+```rmd
+wget -O FASTQ_files.tar.gz https://zenodo.org/records/15717592/files/FASTQ_files.tar.gz?download=1
+wget -O SAMPLES.tar.gz https://zenodo.org/records/15717592/files/MINIMAL_SAMPLES.tar.gz?download=1
+```
 
 ## B. Genome reference files
 
 The following reference files are required to run SCALPEL. You can download them from the main [SCALPEL GitHub](https://github.com/plasslab/SCALPEL) page or with the links below:
  - [GENCODE.v41.annotation.gtf](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.annotation.gtf.gz)
  - [GENCODE.v41.transcript.fa](https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.transcripts.fa.gz)
- - [Human Internal priming site reference](https://data.cyverse.org/dav-anon/iplant/home/franzx5/Scalpel_docs/databases/GRCh38_2020_A_polyA.track.tar.gz)
+ - [Human Internal priming site reference](https://zenodo.org/records/15717592/files/hg38_ipriming_sites.bed.tar.gz?download=1)
+
+```rmd
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.annotation.gtf.gz
+wget https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.transcripts.fa.gz
+wget -O hg38_ipriming_sites.bed.tar.gz https://zenodo.org/records/15717592/files/hg38_ipriming_sites.bed.tar.gz?download=1
+```
+
+
+Optionally, you can avoid downloading the reference GTF file, and provide a direct URL link from GENCODE to SCALPEL.\
+_Ex:_\
+**--gtf** _https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_41/gencode.v41.annotation.gtf.gz_
 
 ## C. Configuration
 
-1. Let's define the _**samplesheet.csv**_ file containing the path of the input samples files ([--samplesheet] - Required):
+1. Let's define a _*.csv_ file containing the path for all the input samples files ([**--samplesheet**] - Required):\
+It should contain the following information:
+ - SAMPLE_ID
+ - path_TO_SAMPLE_R1_FASTQ_FILE
+ - path_TO_SAMPLE_R2_FASTQ_FILE
+ - path_TO_SAMPLE_BAM_FILE
+ - path_TO_SAMPLE_DGE_COUNT_MATRIX_FILE
 
-```rmd
-| SAMPLEID | R1.FASTQ | R2.FASTQ | SAMPLE.BAM | SAMPLE.BAM.BAI | SAMPLE.COUNTS.TXT |
-| -------- | -------- | -------- | ---------- | -------------- | ----------------- |
-| ID_NAME  |   PATH   |   PATH   |     PATH   |      PATH      |        PATH       |
-```
-Ex:
+_Ex:_
 ```csv
 > cat samplesheet.csv
-iPSCs,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/iPSC3_lib_16058AAB_CTCTCTAC_read1_001.fastq.gz,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/iPSC3_lib_16058AAB_CTCTCTAC_read2_001.fastq.gz,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.bam,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.bam.bai,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/iPSC3.counts.txt
-NPCs,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/NPC3_lib_16057AAB_TAGGCATG_read1_001.fastq.gz,/home/fake/FAKE/DATAS/NEURODIFF/FASTQs/NPC3_lib_16057AAB_TAGGCATG_read2_001.fastq.gz,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.bam,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.bam.bai,/home/fake/FAKE/PROJECTS/BENCHMARKING/NEURODIFF/preprocessing/NPC3.counts.txt
+hiPSCs,/workspaces/SCALPEL/dropseq_testing/FASTQ_files/NPCs_2000000_lib_16057AAB_TAGGCATG_read1_001.fastq.gz,/workspaces/SCALPEL/dropseq_testing/FASTQ_files/NPCs_2000000_lib_16057AAB_TAGGCATG_read2_001.fastq.gz,/workspaces/SCALPEL/dropseq_testing/MINIMAL_SAMPLES/hiPSCs_0_03.bam,/workspaces/SCALPEL/dropseq_testing/MINIMAL_SAMPLES/hiPSCs.counts.txt
+NPCs,/workspaces/SCALPEL/dropseq_testing/FASTQ_files/hiPSCs_2000000_lib_16058AAB_CTCTCTAC_read1_001.fastq.gz,/workspaces/SCALPEL/dropseq_testing/FASTQ_files/hiPSCs_2000000_lib_16058AAB_CTCTCTAC_read2_001.fastq.gz,/workspaces/SCALPEL/dropseq_testing/MINIMAL_SAMPLES/NPCs_0_03.bam,/workspaces/SCALPEL/dropseq_testing/MINIMAL_SAMPLES/NPCs.counts.txt
 ```
 
-(Optional) Let's define the _**whitelist_samplesheet_barcodes.csv**_ containing the curated barcodes tags file path for each sample ([--barcodes]):
+(**Optional**) If interested to work only on a defined set of cell barcodes in the sample, please define a _**whitelist_samples_barcodes.csv**_ containing the curated barcodes tags file path for each sample (option [**--barcodes**] on SCALPEL):
 
-```rmd
-| SAMPLEID | SAMPLE.BARCODE.TXT |
-| -------- | ------------------ |
-|  ID_NAME |       PATH         |
-```
-Ex:
+_Ex:_
 ```csv
 > cat whitelist_samplesheet_barcodes.csv
 iPSCs,/data/fake_data/NEW/SCALPEL/DROPSQ/iPSCs.barcodes.txt
@@ -52,81 +64,49 @@ NPCs,/data/fake_data/NEW/SCALPEL/DROPSQ/NPCs.barcodes.txt
 
 1. Run **SCALPEL**
 
+SCALPEL can be executed using Nextflow with Conda for environment management.
+
+**Option1 (Automatic install of required packages): provide _SCALPEL/requirement.yml_ during Nextflow execution** 
+
 ```sh
-nextflow run -resume SCALPEL/main.nf \
+> nextflow run -resume SCALPEL/main.nf \
     --sequencing dropseq \
     --samplesheet samplesheet.csv \
     --transcriptome gencode.v41.transcripts.fa \
     --gtf gencode.v41.annotation.gtf \
-    --ipdb hg38.polyA.track \
+    --ipdb hg38_ipriming_sites.bed.tar.gz \
     --barcodes whitelist_samplesheet_barcodes.csv \
+    -with-conda SCALPEL/requirements.yml
 ```
 
-(Optional)... Running configuration can be managed by modifying the nextflow config file (_**SCALPEL/nextflow.config**_) within SCALPEL repository according to desired parameters :
+**Option2 (Create and activate CONDA or MAMBA environment using SCALPEL/requirements.yml)**
 
-```groovy
-/* Define Nextflow configuration settings for SCALPEL pipeline execution */
-/* ===================================================================== */
-
-/* -> Processes */
-
-/* Enter here the desired Nextflow parameters for execution (see https://www.nextflow.io/docs/latest/index.html)*/
-/* global parameters for execution */
-executor {
-    name = 'local'               /* Adjust as needed */
-    cpus = 64                    /* Adjust as needed */
-}
-
-/* Parameters by process */
-process {
-    time = '120 m'
-
-    withLabel: bulk_quantification {
-        memory = '32 GB'
-        cpus = 16
-    }
-
-    withLabel: salmon_indexing {
-        memory = '64 GB'
-        cpus = 16
-        time = '2h'
-    }
-
-    withLabel: samples_loading {
-        memory = '64 GB'
-        cpus = 16
-        time = '2h'
-    }
-
-    withLabel: probability_processing {
-        memory = '20 GB'
-        cpus = 16
-    }
-
-    withLabel: em_algorithm {
-        memory= '2 GB'
-        cpus = 2
-        maxForks = 50
-    }
-
-    withLabel: big_mem {
-        cpus = 4
-        memory = '8 GB'
-    }
-
-    withLabel: small_mem {
-        cpus = 2
-        memory = '2 GB'
-    }
-}
-
-/* Apptainer support */
-// If using Apptainer container, insert to runOption SCALPEL local path ; Ex: runOptions = "--bind PATH_TO_SCALPEL_REPO:PATH_TO_SCALPEL_REPO"
-apptainer {
-    enabled = true
-    autoMounts = true
-    runOptions = "--bind /home/fake/CEPH/TESTS/src/SCALPEL:/home/fake/CEPH/TESTS/src/SCALPEL"
-}
+```sh
+> conda env create --file SCALPEL/requirements.yml
+> conda activate scalpelEnv
+> nextflow run -resume SCALPEL/main.nf \
+    --sequencing dropseq \
+    --samplesheet samplesheet.csv \
+    --transcriptome gencode.v41.transcripts.fa \
+    --gtf gencode.v41.annotation.gtf \
+    --ipdb hg38_ipriming_sites.bed.tar.gz \
+    --barcodes whitelist_samplesheet_barcodes.csv
 ```
+
+**Option3 (Download and use an Apptainer image encapsulating the installed packages with Nextflow)**
+
+```sh
+> nextflow run -resume SCALPEL/main.nf \
+    --sequencing dropseq \
+    --samplesheet samplesheet.csv \
+    --transcriptome gencode.v41.transcripts.fa \
+    --gtf gencode.v41.annotation.gtf \
+    --ipdb hg38_ipriming_sites.bed.tar.gz \
+    --barcodes whitelist_samplesheet_barcodes.csv \
+    -with-apptainer SCALPEL.apptainer
+```
+
+
+Running configuration can be managed by modifying the nextflow config file (_**SCALPEL/nextflow.config**_) within SCALPEL repository according to desired parameters.
 
 Upon completion, SCALPEL generates a results/ directory containing intermediate, configuration, and final output files.
