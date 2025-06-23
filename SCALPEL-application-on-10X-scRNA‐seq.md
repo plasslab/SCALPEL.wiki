@@ -55,81 +55,46 @@ SRR6129051,/data/fake_data/NEW/SCALPEL/10X/SRR6129051_curatedBarcodes.txt
 
 1. Run **SCALPEL**
 
+SCALPEL can be executed using Nextflow with Conda for environment management.
+
+**Option1 (Automatic install of required packages): provide _SCALPEL/requirement.yml_ during Nextflow execution** 
+
 ```sh
-nextflow run -resume SCALPEL/main.nf \
+> nextflow run -resume SCALPEL/main.nf \
     --sequencing chromium \
     --samplesheet samplesheet.csv \
-    --transcriptome gencode.vM21.transcripts.fa \
-    --gtf gencode.vM21.annotation.gtf \
-    --ipdb mm10.polyA.track \
-    --barcodes whitelist_samplesheet_barcodes.csv \
+    --transcriptome gencode.vM21.transcripts.fa.gz \
+    --gtf gencode.vM21.annotation.gtf.gz \
+    --ipdb mm10_polya.track.tar.gz \
+    -with-conda SCALPEL/requirements.yml
 ```
 
-(Optional)... Running configuration can be managed by modifying the nextflow config file (_**SCALPEL/nextflow.config**_) within SCALPEL repository according to desired parameters :
+**Option2 (Create and activate CONDA or MAMBA environment using SCALPEL/requirements.yml)**
 
-```groovy
-/* Define Nextflow configuration settings for SCALPEL pipeline execution */
-/* ===================================================================== */
-
-/* -> Processes */
-
-/* Enter here the desired Nextflow parameters for execution (see https://www.nextflow.io/docs/latest/index.html)*/
-/* global parameters for execution */
-executor {
-    name = 'local'               /* Adjust as needed */
-    cpus = 64                    /* Adjust as needed */
-}
-
-/* Parameters by process */
-process {
-    time = '120 m'
-
-    withLabel: bulk_quantification {
-        memory = '32 GB'
-        cpus = 16
-    }
-
-    withLabel: salmon_indexing {
-        memory = '64 GB'
-        cpus = 16
-        time = '2h'
-    }
-
-    withLabel: samples_loading {
-        memory = '64 GB'
-        cpus = 16
-        time = '2h'
-    }
-
-    withLabel: probability_processing {
-        memory = '20 GB'
-        cpus = 16
-    }
-
-    withLabel: em_algorithm {
-        memory= '2 GB'
-        cpus = 2
-        maxForks = 50
-    }
-
-    withLabel: big_mem {
-        cpus = 4
-        memory = '8 GB'
-    }
-
-    withLabel: small_mem {
-        cpus = 2
-        memory = '2 GB'
-    }
-}
-
-/* Apptainer support */
-// If using Apptainer container, insert to runOption SCALPEL local path ; Ex: runOptions = "--bind PATH_TO_SCALPEL_REPO:PATH_TO_SCALPEL_REPO"
-apptainer {
-    enabled = true
-    autoMounts = true
-    runOptions = "--bind /home/fake/CEPH/TESTS/src/SCALPEL:/home/fake/CEPH/TESTS/src/SCALPEL"
-}
+```sh
+> conda env create --file SCALPEL/requirements.yml
+> conda activate scalpelEnv
+> nextflow run -resume SCALPEL/main.nf \
+    --sequencing chromium \
+    --samplesheet samplesheet.csv \
+    --transcriptome gencode.vM21.transcripts.fa.gz \
+    --gtf gencode.vM21.annotation.gtf.gz \
+    --ipdb mm10_polya.track.tar.gz \
 ```
+
+**Option3 (Download and use an Apptainer image encapsulating the installed packages with Nextflow)**
+
+```sh
+> nextflow run -resume SCALPEL/main.nf \
+    --sequencing chromium \
+    --samplesheet samplesheet.csv \
+    --transcriptome gencode.vM21.transcripts.fa.gz \
+    --gtf gencode.vM21.annotation.gtf.gz \
+    --ipdb mm10_polya.track.tar.gz \
+    -with-apptainer SCALPEL.apptainer
+```
+
+
+Running configuration can be managed by modifying the nextflow config file (_**SCALPEL/nextflow.config**_) within SCALPEL repository according to desired parameters.
 
 Upon completion, SCALPEL generates a results/ directory containing intermediate, configuration, and final output files.
